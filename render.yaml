@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: seeker
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: PHASE1_MINUTES
+        value: "7"

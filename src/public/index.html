@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Seeker</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="root">
+
+  <!-- Name entry gate -->
+  <div id="name-gate" class="screen">
+    <div class="name-card">
+      <h1>SEEKER</h1>
+      <p class="tagline">One hunts. The rest survive. Darkness favors no one for long.</p>
+      <form id="name-form">
+        <input id="name-input" type="text" maxlength="16" placeholder="Enter your name" autocomplete="off" required />
+        <button type="submit">Enter the Dark</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <div id="lobby-view" class="screen hidden">
+    <div class="lobby-panel">
+      <h2>Lobby</h2>
+      <p id="lobby-hint" class="hint">Waiting for players...</p>
+      <ul id="lobby-player-list" class="lobby-list"></ul>
+      <button id="ready-btn" class="primary-btn">Ready Up</button>
+    </div>
+
+    <div class="lobby-panel stats-panel">
+      <h2>Your Stats</h2>
+      <div id="stats-body" class="stats-body"></div>
+    </div>
+
+    <div class="lobby-panel chat-panel-lobby">
+      <h2>Chat</h2>
+      <div id="chat-log-lobby" class="chat-log"></div>
+      <form id="chat-form-lobby" class="chat-form">
+        <input id="chat-input-lobby" type="text" maxlength="240" placeholder="Say something..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <div id="game-view" class="screen hidden">
+    <canvas id="game-canvas"></canvas>
+    <div id="damage-flash"></div>
+
+    <div id="hud-buttons">
+      <button id="mute-btn" type="button">&#128266; Sound</button>
+      <button id="flashlight-btn" type="button">&#128294; ON</button>
+      <button id="chat-open-btn" type="button">&#128172;</button>
+    </div>
+
+    <div id="hud-top">
+      <div id="phase-label">Get Ready</div>
+      <div id="phase-timer">--:--</div>
+    </div>
+
+    <div id="hp-bar-wrap" class="hidden">
+      <div class="hp-label" id="hp-label">SEEKER</div>
+      <div class="hp-track"><div id="hp-fill"></div></div>
+    </div>
+
+    <div id="ammo-wrap" class="hidden">
+      <div class="hp-label">AMMO</div>
+      <div id="ammo-dots"></div>
+      <div id="reload-label" class="hidden">RELOADING&hellip;</div>
+    </div>
+
+    <div id="role-banner" class="hidden"></div>
+    <div id="results-banner" class="hidden">
+      <div id="results-title"></div>
+      <div id="results-reason"></div>
+      <div id="results-countdown"></div>
+    </div>
+
+    <div id="hider-panel">
+      <div class="hider-panel-title">Hiders</div>
+      <ul id="hider-list"></ul>
+    </div>
+
+    <div id="chat-panel-game" class="collapsed">
+      <button id="chat-toggle-btn" type="button">
+        <span>&#128172; Chat</span>
+        <span id="chat-unread-badge" class="hidden">0</span>
+      </button>
+      <div id="chat-body-game">
+        <div id="chat-log-game" class="chat-log"></div>
+        <form id="chat-form-game" class="chat-form">
+          <input id="chat-input-game" type="text" maxlength="240" placeholder="Press Enter to chat..." autocomplete="off" />
+        </form>
+      </div>
+    </div>
+
+    <div id="controls-hint">WASD move · Mouse aim · Click to attack · F flashlight · Enter to chat</div>
+
+    <!-- Touch controls: only shown on touch devices (see client.ts / style.css) -->
+    <div id="move-joystick" class="joystick">
+      <div class="joystick-base"></div>
+      <div class="joystick-knob"></div>
+    </div>
+    <div id="aim-joystick" class="joystick">
+      <div class="joystick-base"></div>
+      <div class="joystick-knob"></div>
+    </div>
+    <button id="fire-btn" type="button">FIRE</button>
+  </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="sprites.js"></script>
+<script src="sound.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

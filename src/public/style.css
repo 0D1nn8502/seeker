@@ -1,0 +1,445 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  /* iOS Safari's `%`/`vh` sizing is based on a viewport that doesn't
+     reliably account for its address bar showing/hiding/resizing — most
+     noticeable right after rotating to landscape, where the page can end up
+     sized for the wrong viewport and everything looks squeezed into part of
+     the screen. `dvh`/`dvw` ("dynamic viewport" units) are defined to always
+     track the actual visible viewport instead, so layer them on top as a
+     progressive enhancement — ignored by browsers that don't support them,
+     since the plain `%` above still applies as the fallback. */
+  height: 100dvh;
+  width: 100dvw;
+  background: #050507;
+  color: #e8e6f0;
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+#root { width: 100%; height: 100%; width: 100dvw; height: 100dvh; position: relative; }
+.screen { width: 100%; height: 100%; width: 100dvw; height: 100dvh; }
+.hidden { display: none !important; }
+
+/* ---------- Name gate ---------- */
+#name-gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #14121c 0%, #050507 70%);
+}
+.name-card {
+  text-align: center;
+  padding: 48px 56px;
+  border: 1px solid #2a2436;
+  border-radius: 12px;
+  background: rgba(15, 13, 20, 0.8);
+  box-shadow: 0 0 60px rgba(140, 30, 40, 0.15);
+}
+.name-card h1 {
+  font-size: 52px;
+  letter-spacing: 10px;
+  margin: 0 0 8px;
+  color: #d63b3b;
+  text-shadow: 0 0 24px rgba(214, 59, 59, 0.6);
+}
+.tagline { color: #9089a3; margin-bottom: 28px; font-size: 14px; }
+#name-form { display: flex; gap: 10px; }
+#name-input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid #3a3348;
+  background: #0e0c14;
+  color: #eee;
+  font-size: 15px;
+}
+#name-input:focus { outline: none; border-color: #d63b3b; }
+button, .primary-btn {
+  padding: 12px 18px;
+  border-radius: 6px;
+  border: none;
+  background: #d63b3b;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.15s ease;
+}
+button:hover, .primary-btn:hover { background: #ef4d4d; }
+.primary-btn:disabled { background: #4a3a3a; cursor: not-allowed; }
+
+/* ---------- Lobby ---------- */
+#lobby-view {
+  display: flex;
+  gap: 18px;
+  padding: 28px;
+  background: radial-gradient(ellipse at top, #100e17 0%, #050507 80%);
+}
+.lobby-panel {
+  background: rgba(15, 13, 20, 0.75);
+  border: 1px solid #241f2e;
+  border-radius: 10px;
+  padding: 18px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lobby-panel h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #b8adcc;
+}
+.hint { color: #7a7290; font-size: 13px; margin-bottom: 10px; }
+.lobby-list { list-style: none; margin: 0 0 16px; padding: 0; overflow-y: auto; flex: 1; }
+.lobby-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  background: #100e17;
+}
+.lobby-list li.me { border: 1px solid #d63b3b55; }
+.ready-tag { color: #57d68a; font-size: 12px; font-weight: 600; }
+.notready-tag { color: #6c6480; font-size: 12px; }
+.spectator-tag { color: #8a7fb0; font-size: 11px; font-style: italic; }
+
+.stats-body { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.stat-row { display: flex; justify-content: space-between; padding: 6px 10px; background: #100e17; border-radius: 6px; }
+.stat-row span:last-child { color: #d63b3b; font-weight: 700; }
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  background: #0a0810;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  min-height: 120px;
+  max-height: 260px;
+}
+.chat-log .msg { margin-bottom: 5px; line-height: 1.35; word-break: break-word; }
+.chat-log .msg .who { color: #d63b3b; font-weight: 600; }
+.chat-log .msg.system { color: #8a7fb0; font-style: italic; }
+.chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.chat-form input {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #241f2e;
+  background: #0e0c14;
+  color: #eee;
+  font-size: 13px;
+}
+.chat-form input:focus { outline: none; border-color: #d63b3b; }
+
+/* ---------- Game ---------- */
+#game-view { position: relative; background: #000; touch-action: none; }
+#game-canvas { position: absolute; inset: 0; display: block; touch-action: none; }
+
+#damage-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(180,0,0,0) 40%, rgba(160,0,0,0.55) 100%);
+  opacity: 0;
+  transition: opacity 0.08s ease-out;
+  z-index: 5;
+}
+#damage-flash.hit { opacity: 1; transition: opacity 0.03s ease-out; }
+
+#hud-buttons {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(150px);
+  display: flex;
+  gap: 8px;
+  z-index: 6;
+}
+#hud-buttons button {
+  padding: 8px 12px;
+  font-size: 12px;
+  background: rgba(20, 17, 26, 0.75);
+  border: 1px solid #241f2e;
+  color: #cfc8de;
+  white-space: nowrap;
+}
+#hud-buttons button:hover { background: rgba(30, 25, 38, 0.9); }
+#flashlight-btn.off { color: #6c6480; }
+#chat-open-btn { display: none; } /* shown only on touch devices, see .touch-device rules below */
+
+/* ---------- Touch controls (twin joysticks + fire button) ---------- */
+/* Hidden by default; client.ts adds .touch-device to <body> when it detects
+   a touch-capable device, which is what actually reveals these. */
+.joystick, #fire-btn {
+  display: none;
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  z-index: 7;
+}
+.joystick {
+  width: 120px;
+  height: 120px;
+  bottom: 28px;
+}
+#move-joystick { left: 28px; }
+#aim-joystick { right: 28px; }
+.joystick-base {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(20, 17, 26, 0.55);
+  border: 2px solid rgba(207, 200, 222, 0.3);
+}
+.joystick-knob {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  left: 34px;
+  top: 34px;
+  border-radius: 50%;
+  background: rgba(214, 59, 59, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  transition: transform 0.05s linear;
+}
+#aim-joystick .joystick-knob { background: rgba(240, 208, 96, 0.55); }
+
+#fire-btn {
+  right: 40px;
+  bottom: 160px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: rgba(214, 59, 59, 0.8);
+}
+#fire-btn:active { background: rgba(239, 77, 77, 0.9); }
+
+.touch-device .joystick,
+.touch-device #fire-btn,
+.touch-device #chat-open-btn {
+  display: block;
+}
+.touch-device #controls-hint { display: none; }
+
+/* ---------- Responsive layout ---------- */
+@media (max-width: 760px) {
+  #lobby-view {
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 14px;
+    gap: 12px;
+  }
+  .lobby-panel { flex: none; }
+  .name-card { padding: 32px 24px; margin: 0 16px; }
+  .name-card h1 { font-size: 36px; letter-spacing: 6px; }
+
+  #hider-panel { width: 130px; font-size: 11px; max-height: 32vh; }
+  #chat-panel-game { width: min(260px, 60vw); }
+  #hud-buttons { transform: translateX(0); left: auto; right: 12px; }
+  #phase-timer { font-size: 22px; }
+  #hp-bar-wrap { width: 150px; }
+}
+
+/* Phones held sideways: this is the game's actual expected play orientation
+   on mobile, but the viewport is short (often well under 450px tall), so the
+   normal-size touch controls/HUD would crowd or overlap each other. Shrink
+   and re-tuck everything to fit a short landscape strip cleanly. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .joystick { width: 92px; height: 92px; bottom: 10px; }
+  #move-joystick { left: 14px; }
+  #aim-joystick { right: 14px; }
+  .joystick-knob { width: 40px; height: 40px; left: 26px; top: 26px; }
+  #fire-btn { right: 24px; bottom: 108px; width: 60px; height: 60px; font-size: 11px; }
+  #hider-panel { max-height: 40vh; font-size: 11px; }
+  #chat-panel-game { width: min(220px, 42vw); bottom: 8px; left: 8px; }
+  #chat-log-game { height: 80px; }
+  #hud-buttons { top: 8px; }
+  #hp-bar-wrap { top: 8px; left: 8px; width: 140px; }
+  #ammo-wrap { top: 46px; left: 8px; width: 140px; }
+  #hud-top { top: 6px; }
+  #phase-timer { font-size: 20px; }
+}
+
+#hud-top {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+}
+#phase-label { font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: #cfc8de; }
+#phase-timer { font-size: 30px; font-weight: 700; color: #fff; }
+
+#hp-bar-wrap {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 220px;
+  pointer-events: none;
+}
+.hp-label { font-size: 11px; letter-spacing: 2px; color: #cfc8de; margin-bottom: 4px; text-shadow: 0 1px 4px #000; }
+.hp-track { width: 100%; height: 14px; background: #1c1522; border-radius: 7px; overflow: hidden; border: 1px solid #3a2530; }
+#hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #d63b3b, #ef7d3b); transition: width 0.15s ease; }
+
+#ammo-wrap {
+  position: absolute;
+  top: 68px;
+  left: 16px;
+  width: 220px;
+  pointer-events: none;
+}
+#ammo-dots { display: flex; gap: 5px; }
+#ammo-dots .round {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f0d060;
+  border: 1px solid #7a5a10;
+  box-shadow: 0 0 4px rgba(240, 208, 96, 0.5);
+}
+#ammo-dots .round.spent { background: #241f2e; border-color: #3a2530; box-shadow: none; }
+#reload-label {
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #ef7d3b;
+  text-shadow: 0 1px 4px #000;
+  animation: reloadPulse 0.6s ease-in-out infinite;
+}
+@keyframes reloadPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+#role-banner {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-shadow: 0 0 30px rgba(0,0,0,0.9);
+  pointer-events: none;
+  animation: fadeOut 3s ease forwards;
+}
+@keyframes fadeOut { 0% { opacity: 0; transform: translate(-50%,-60%); } 15% { opacity: 1; transform: translate(-50%,-50%); } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+#results-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2,1,4,0.75);
+  gap: 10px;
+}
+#results-title { font-size: 48px; font-weight: 800; letter-spacing: 3px; }
+#results-reason { font-size: 16px; color: #cfc8de; }
+#results-countdown { font-size: 13px; color: #7a7290; margin-top: 14px; }
+
+#hider-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 190px;
+  background: rgba(10, 8, 16, 0.72);
+  border: 1px solid #241f2e;
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 45vh;
+  overflow-y: auto;
+  touch-action: pan-y; /* re-enable scrolling here despite #game-view's touch-action: none */
+}
+.hider-panel-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #b8adcc; margin-bottom: 8px; }
+#hider-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+#hider-list li { padding: 4px 0; color: #e8e6f0; display: flex; align-items: center; gap: 6px; }
+#hider-list li.eliminated { color: #52495f; text-decoration: line-through; }
+#hider-list li .dot { width: 8px; height: 8px; border-radius: 50%; background: #57d68a; flex-shrink: 0; }
+#hider-list li.eliminated .dot { background: #52495f; }
+#hider-list li.self-entry { color: #ef7d3b; font-weight: 700; }
+
+#chat-panel-game {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  width: 320px;
+  transition: width 0.15s ease;
+}
+/* Collapsed: just the toggle pill, no log/input taking up gameplay space. */
+#chat-panel-game.collapsed { width: 108px; }
+#chat-panel-game.collapsed #chat-body-game { display: none; }
+
+#chat-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  background: rgba(20, 17, 26, 0.75);
+  border: 1px solid #241f2e;
+  color: #cfc8de;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#chat-toggle-btn:hover { background: rgba(30, 25, 38, 0.9); }
+#chat-unread-badge {
+  background: #d63b3b;
+  color: #fff;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  min-width: 14px;
+  text-align: center;
+}
+
+#chat-log-game {
+  height: 130px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: rgba(10, 8, 16, 0.65);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+#chat-form-game input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #241f2e;
+  background: rgba(14, 12, 20, 0.75);
+  color: #eee;
+  font-size: 12px;
+}
+#chat-form-game input:focus { outline: none; border-color: #d63b3b; }
+
+#controls-hint {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  font-size: 11px;
+  color: #6c6480;
+  text-shadow: 0 1px 3px #000;
+}
